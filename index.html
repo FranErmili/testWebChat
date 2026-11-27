@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prueba de Webchat</title>
+    <title>Webchat Corporativo</title>
     <style>
         body {
             font-family: sans-serif;
@@ -13,14 +13,38 @@
             color: #333;
         }
 
-        /* Estilos para el botón flotante exterior que genera embed.js */
- 
+        /* 1. Oculta el icono SVG y el logo de empresa que embed.js inyecta en la burbuja exterior */
+        #yz-chat-bubble img,
+        #yz-chat-bubble svg {
+            display: none !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
+        }
+
+        /* 2. Da formato circular, borde blanco y coloca la imagen del bot en el botón exterior */
+        #yz-chat-bubble {
+            width: 54px !important;
+            height: 54px !important;
+            min-width: 54px !important;
+            min-height: 54px !important;
+            padding: 0 !important;
+            background-color: transparent !important;
+            background-image: url('https://iili.io/qKTqa99.png') !important;
+            background-size: cover !important;
+            background-position: center !important;
+            background-repeat: no-repeat !important;
+            border-radius: 50% !important;
+            border: 2.5px solid #FFFFFF !important;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3) !important;
+            overflow: visible !important;
+            cursor: pointer !important;
+        }
     </style>
 </head>
 <body>
 
     <h1>Página de prueba para el Webchat</h1>
-    <p>El widget del chat debería aparecer en la esquina inferior derecha.</p>
+    <p>El botón flotante muestra el avatar del bot y la ventana interna mostrará el logo de la empresa configurado en ySocial.</p>
 
     <!-- Script del Webchat -->
     <script
