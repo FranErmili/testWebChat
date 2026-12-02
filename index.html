@@ -10,81 +10,72 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { overflow-x: hidden; }
+
+    /* 1. Oculta el icono SVG y el logo de empresa que embed.js inyecta en la burbuja exterior */
+    #yz-chat-bubble img,
+    #yz-chat-bubble svg {
+      display: none !important;
+      opacity: 0 !important;
+      visibility: hidden !important;
+    }
+
+    /* 2. Da formato circular, borde blanco y coloca la imagen del bot en el botón exterior */
+    #yz-chat-bubble {
+      width: 54px !important;
+      height: 54px !important;
+      min-width: 54px !important;
+      min-height: 54px !important;
+      padding: 0 !important;
+      background-color: transparent !important;
+      background-image: url('https://iili.io/qKTqa99.png') !important;
+      background-size: cover !important;
+      background-position: center !important;
+      background-repeat: no-repeat !important;
+      border-radius: 50% !important;
+      border: 2.5px solid #FFFFFF !important;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3) !important;
+      overflow: visible !important;
+      cursor: pointer !important;
+    }
   </style>
 </head>
 <body>
   <div id="root"></div>
 
   <script type="text/babel">
-    const { useState, useEffect, useCallback } = React;
+    const { useEffect } = React;
 
-    const ChatbotMarket = ({
-      tenant = 'd2e90cf317846388b74c58b1bf0103034f74453f',
-      serviceId = '37fbcf73ecb748aaa38c97f7bbe01737',
-      serverUrl = 'https://chat.ysocial.net',
-      userId = '1001',
-      userName = 'Usuario Demo',
-      userPhone = '1111111111',
-    }) => {
-      const [departamentoActivo, setDepartamentoActivo] = useState(null);
-      const [cargandoChat, setCargandoChat] = useState(false);
+    const ChatbotMarket = () => {
+      useEffect(() => {
+        // Evita duplicar el script si React re-renderiza
+        if (document.querySelector('script[src="https://chat.ysocial.net/js/embed.js"]')) {
+          return;
+        }
 
-      const limpiarInstanciaAnterior = useCallback(() => {
-        Object.keys(localStorage).forEach((key) => {
-          if (key.toLowerCase().includes('yoizen') || key.toLowerCase().includes('chat') || key.toLowerCase().includes('ys')) {
-            localStorage.removeItem(key);
-          }
-        });
-        Object.keys(sessionStorage).forEach((key) => {
-          if (key.toLowerCase().includes('yoizen') || key.toLowerCase().includes('chat') || key.toLowerCase().includes('ys')) {
-            sessionStorage.removeItem(key);
-          }
-        });
+        const script = document.createElement('script');
+        script.src = 'https://chat.ysocial.net/js/embed.js';
+        script.setAttribute('data-server', 'https://chat.ysocial.net');
+        script.setAttribute('data-tenant', 'd2e90cf317846388b74c58b1bf0103034f74453f');
+        script.setAttribute('data-service-id', '98d8e4a9974b4c08823f6d239edd88a1');
+        script.setAttribute('data-position', 'bottom-right');
+        script.async = true;
 
-        document.querySelectorAll('script[src*="embed.js"]').forEach((s) => s.remove());
-        document
-          .querySelectorAll('iframe[src*="ysocial"], div[id*="ysocial"], div[class*="ysocial"], div[id*="yzn"], div[class*="yzn"]')
-          .forEach((el) => el.remove());
-
-        if (window.YoizenChatEvents) delete window.YoizenChatEvents;
-        if (window.YoizenChat) delete window.YoizenChat;
+        document.body.appendChild(script);
       }, []);
 
-      const iniciarChat = (departamento) => {
-        setCargandoChat(true);
-        setDepartamentoActivo(departamento);
-        limpiarInstanciaAnterior();
-
-        setTimeout(() => {
-          const script = document.createElement('script');
-          script.src = `${serverUrl}/js/embed.js`;
-          script.async = true;
-
-          script.setAttribute('data-server', serverUrl);
-          script.setAttribute('data-tenant', tenant);
-          script.setAttribute('data-service-id', serviceId);
-          script.setAttribute('data-position', 'bottom-right');
-
-          const idUnicoCaso = `${userId}_${departamento}_${Date.now()}`;
-          script.setAttribute('data-user-id', idUnicoCaso);
-          script.setAttribute('data-user-name', userName);
-          script.setAttribute('data-user-phone', userPhone);
-          script.setAttribute('data-user-business-data', departamento);
-
-          document.body.appendChild(script);
-          setCargandoChat(false);
-        }, 450);
+      // Permite abrir la burbuja del chat al hacer clic en los botones de la página
+      const abrirBurbujaChat = () => {
+        const bubble = document.getElementById('yz-chat-bubble');
+        if (bubble) {
+          bubble.click();
+        }
       };
-
-      useEffect(() => {
-        iniciarChat('General');
-        return () => limpiarInstanciaAnterior();
-      }, [limpiarInstanciaAnterior]);
 
       return (
         <div style={styles.pageWrapper}>
           <div style={styles.sparklesOverlay} />
 
+          {/* NAVBAR SUPERIOR */}
           <header style={styles.navbar}>
             <div style={styles.navContent}>
               <div style={styles.logoContainer}>
@@ -105,12 +96,13 @@
 
               <div style={styles.navIcons}>
                 <span title="Carrito">🛒</span>
-                <span title="Atención" onClick={() => iniciarChat('Soporte')} style={{ cursor: 'pointer' }}>🎧</span>
+                <span title="Atención al cliente" onClick={abrirBurbujaChat} style={{ cursor: 'pointer' }}>🎧</span>
                 <span title="Buscar">🔍</span>
               </div>
             </div>
           </header>
 
+          {/* HERO BANNER PRINCIPAL */}
           <main style={styles.heroContainer}>
             <div style={styles.leftColumn}>
               <div style={styles.marketBrandRow}>
@@ -126,25 +118,9 @@
                 <h1 style={styles.heroHeading}>¡Ofertas de Cyber Week!</h1>
                 <p style={styles.heroSubheading}>Llévate un moto e22 por $889</p>
 
-                <div style={styles.ctaGroup}>
-                  <button style={styles.primaryWhiteBtn} onClick={() => iniciarChat('Ventas')}>
-                    Comprar ahora (Ventas)
-                  </button>
-                  <button style={styles.secondaryOutlineBtn} onClick={() => iniciarChat('Soporte')}>
-                    Soporte Técnico
-                  </button>
-                  <button style={styles.secondaryOutlineBtn} onClick={() => iniciarChat('Facturacion')}>
-                    Facturación
-                  </button>
-                </div>
-
-                {departamentoActivo && (
-                  <p style={styles.statusIndicator}>
-                    {cargandoChat
-                      ? `Conectando con área de ${departamentoActivo}...`
-                      : `Canal activo: ${departamentoActivo}`}
-                  </p>
-                )}
+                <button style={styles.primaryWhiteBtn} onClick={abrirBurbujaChat}>
+                  Comprar ahora
+                </button>
               </div>
             </div>
 
@@ -165,6 +141,7 @@
             </div>
           </main>
 
+          {/* INDICADORES CARRUSEL */}
           <div style={styles.carouselDots}>
             <span style={{ ...styles.dot, backgroundColor: '#ffffff', width: '10px', height: '10px' }} />
             <span style={styles.dot} />
@@ -252,29 +229,17 @@
       promoBlock: { marginTop: '55px' },
       heroHeading: { fontSize: '36px', fontWeight: 800, margin: '0 0 8px 0' },
       heroSubheading: { fontSize: '18px', margin: '0 0 24px 0', color: 'rgba(255,255,255,0.9)' },
-      ctaGroup: { display: 'flex', flexWrap: 'wrap', gap: '12px' },
       primaryWhiteBtn: {
         backgroundColor: '#ffffff',
         color: '#1a1a1a',
         border: 'none',
         borderRadius: '999px',
-        padding: '12px 26px',
+        padding: '12px 28px',
         fontSize: '14px',
         fontWeight: 700,
         cursor: 'pointer',
         boxShadow: '0 4px 14px rgba(0,0,0,0.25)',
       },
-      secondaryOutlineBtn: {
-        backgroundColor: 'rgba(255, 255, 255, 0.15)',
-        color: '#ffffff',
-        border: '1px solid rgba(255, 255, 255, 0.6)',
-        borderRadius: '999px',
-        padding: '12px 20px',
-        fontSize: '14px',
-        fontWeight: 600,
-        cursor: 'pointer',
-      },
-      statusIndicator: { marginTop: '14px', fontSize: '13px', color: '#ffd2a6', fontWeight: 500 },
       centerColumn: { display: 'flex', justifyContent: 'center', alignItems: 'center' },
       phoneMockup: {
         width: '230px',
