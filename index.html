@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AT&T Market - Demo Webchat ySocial</title>
-  <!-- React, ReactDOM y Babel para compilar TSX en el navegador -->
   <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
@@ -16,19 +15,10 @@
 <body>
   <div id="root"></div>
 
-  <script type="text/babel" data-presets="typescript,react">
+  <script type="text/babel">
     const { useState, useEffect, useCallback } = React;
 
-    interface ChatbotMarketProps {
-      tenant?: string;
-      serviceId?: string;
-      serverUrl?: string;
-      userId?: string;
-      userName?: string;
-      userPhone?: string;
-    }
-
-    const ChatbotMarket: React.FC<ChatbotMarketProps> = ({
+    const ChatbotMarket = ({
       tenant = 'd2e90cf317846388b74c58b1bf0103034f74453f',
       serviceId = '37fbcf73ecb748aaa38c97f7bbe01737',
       serverUrl = 'https://chat.ysocial.net',
@@ -36,8 +26,8 @@
       userName = 'Usuario Demo',
       userPhone = '1111111111',
     }) => {
-      const [departamentoActivo, setDepartamentoActivo] = useState<string | null>(null);
-      const [cargandoChat, setCargandoChat] = useState<boolean>(false);
+      const [departamentoActivo, setDepartamentoActivo] = useState(null);
+      const [cargandoChat, setCargandoChat] = useState(false);
 
       const limpiarInstanciaAnterior = useCallback(() => {
         Object.keys(localStorage).forEach((key) => {
@@ -56,12 +46,11 @@
           .querySelectorAll('iframe[src*="ysocial"], div[id*="ysocial"], div[class*="ysocial"], div[id*="yzn"], div[class*="yzn"]')
           .forEach((el) => el.remove());
 
-        const win = window as any;
-        if (win.YoizenChatEvents) delete win.YoizenChatEvents;
-        if (win.YoizenChat) delete win.YoizenChat;
+        if (window.YoizenChatEvents) delete window.YoizenChatEvents;
+        if (window.YoizenChat) delete window.YoizenChat;
       }, []);
 
-      const iniciarChat = (departamento: string) => {
+      const iniciarChat = (departamento) => {
         setCargandoChat(true);
         setDepartamentoActivo(departamento);
         limpiarInstanciaAnterior();
@@ -90,7 +79,7 @@
       useEffect(() => {
         iniciarChat('General');
         return () => limpiarInstanciaAnterior();
-      }, []);
+      }, [limpiarInstanciaAnterior]);
 
       return (
         <div style={styles.pageWrapper}>
@@ -185,7 +174,7 @@
       );
     };
 
-    const styles: { [key: string]: React.CSSProperties } = {
+    const styles = {
       pageWrapper: {
         minHeight: '100vh',
         width: '100%',
@@ -343,7 +332,7 @@
       dot: { width: '7px', height: '7px', borderRadius: '50%', backgroundColor: 'rgba(255,255,255,0.45)' },
     };
 
-    const root = ReactDOM.createRoot(document.getElementById('root')!);
+    const root = ReactDOM.createRoot(document.getElementById('root'));
     root.render(<ChatbotMarket />);
   </script>
 </body>
